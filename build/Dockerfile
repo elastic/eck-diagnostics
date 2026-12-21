@@ -28,7 +28,7 @@ RUN make build-binary generate-notice.txt
 #
 # package binaries in a lighter final image
 #
-FROM docker.elastic.co/wolfi/chainguard-base:latest@sha256:2f4ed794b4c611056f4af9a6bbd13280ceb6f66de39a6adfb651a547f8c75d58
+FROM docker.elastic.co/wolfi/chainguard-base:latest@sha256:fe722cfe2b20d0170f8a35f77c5b7ffedaaf32e0246f9d4ea74160f3d948549f
 
 ARG IMAGE_TAG
 ENV IMAGE_TAG=$IMAGE_TAG
