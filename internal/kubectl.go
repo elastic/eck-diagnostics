@@ -181,23 +181,16 @@ func (c Kubectl) createExecutor(nsn types.NamespacedName, podExecOpts corev1.Pod
 		return nil, err
 	}
 
-	// Fallback executor is default, unless feature flag is explicitly disabled.
-	if !cmdutil.RemoteCommandWebsockets.IsDisabled() {
-		// WebSocketExecutor must be "GET" method as described in RFC 6455 Sec. 4.1 (page 17).
-		wsExec, err := remotecommand.NewWebSocketExecutor(c.config, "GET", req.URL().String())
-		if err != nil {
-			return nil, err
-		}
-
-		exec, err = remotecommand.NewFallbackExecutor(wsExec, exec, func(err error) bool {
-			return httpstream.IsUpgradeFailure(err) || httpstream.IsHTTPSProxyError(err)
-		})
-		if err != nil {
-			return nil, err
-		}
+	// WebSockets is always attempted first, falling back to SPDY (mirrors kubectl exec).
+	// WebSocketExecutor must be "GET" method as described in RFC 6455 Sec. 4.1 (page 17).
+	wsExec, err := remotecommand.NewWebSocketExecutor(c.config, "GET", req.URL().String())
+	if err != nil {
+		return nil, err
 	}
 
-	return exec, nil
+	return remotecommand.NewFallbackExecutor(wsExec, exec, func(err error) bool {
+		return httpstream.IsUpgradeFailure(err) || httpstream.IsHTTPSProxyError(err)
+	})
 }
 
 // GetByLabel retrieves the K8s objects of type resource in namespace and marshals them into the writer w.

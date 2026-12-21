@@ -140,7 +140,7 @@ type diagJobState struct {
 
 // newDiagJobState creates a new state struct to run diagnostic Pods.
 func newDiagJobState(ctx context.Context, k *Kubectl, ns string, verbose bool, image string, jobTimeout time.Duration, imagePullSecrets []string, podTemplatePatch []byte) *diagJobState {
-	ctx, cancelFunc := context.WithCancel(ctx) //nolint:gosec
+	ctx, cancelFunc := context.WithCancel(ctx)
 	factory := informers.NewSharedInformerFactoryWithOptions(
 		k,
 		jobPollingInterval,
@@ -390,8 +390,6 @@ func (ds *diagJobState) extractJobResults(file *archive.ZipFile) {
 					file.AddError(err)
 					file.AddError(ds.terminateJob(ds.context, job))
 				}
-			case corev1.PodUnknown:
-				logger.Printf("Unexpected diagnostic Pod %s/%s in unknown phase", pod.Namespace, pod.Name)
 			case corev1.PodRunning:
 				if podutils.IsPodReady(pod) {
 					ds.extractFromRemote(pod, file)
@@ -402,6 +400,8 @@ func (ds *diagJobState) extractJobResults(file *archive.ZipFile) {
 			case corev1.PodFailed:
 				file.AddError(fmt.Errorf("unexpected: Pod %s/%s failed", pod.Namespace, pod.Name))
 				file.AddError(ds.completeJob(job))
+			default:
+				logger.Printf("Unexpected diagnostic Pod %s/%s in phase %q", pod.Namespace, pod.Name, pod.Status.Phase)
 			}
 		},
 		DeleteFunc: func(obj interface{}) {
