@@ -41,7 +41,7 @@ Flags:
       --pod-template-patch string            Path to a YAML or JSON file containing a strategic merge patch applied to the diagnostic Pod before it is created. Use this to set labels, annotations, resource requests, securityContext, serviceAccountName, and similar fields required by cluster policies. Object fields are merged; list fields (containers, env, volumes) are merged by the 'name' key. Warning: the patch must not remove the 'stack-diagnostics' container or its command and args, otherwise the tool will exit with an error.
       --run-agent-diagnostics                Run diagnostics on deployed Elastic Agents. Warning: credentials will not be redacted and appear as plain text in the archive
       --run-stack-diagnostics                Run diagnostics on deployed Elasticsearch clusters and Kibana instances, requires deploying diagnostic Pods into the cluster (default true)
-      --stack-diagnostics-timeout duration   Maximum time to wait for Elasticsearch and Kibana diagnostics to complete (default 5m0s)
+      --stack-diagnostics-timeout duration   Maximum time to wait for Elasticsearch and Kibana diagnostics to complete (default 10m0s)
       --verbose                              Verbose mode
   -v, --version                              version for eck-diagnostics
 ```
