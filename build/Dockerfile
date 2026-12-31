@@ -5,7 +5,7 @@
 #
 # build go binaries
 #
-FROM docker.elastic.co/wolfi/go:v1.27.5-r0@sha256:db7942600c10b54b69ddea50a0008af0a754aca5f15d2e05f5ce6c94fc6c027a as builder
+FROM docker.elastic.co/wolfi/go:v1.27.5-r0@sha256:cae3d1fa085d924227a09135b7af0d9694372403a7d026f49a7f2bd89d7c92cd as builder
 
 ARG VERSION
 ARG SHA1
